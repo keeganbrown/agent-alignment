@@ -19,5 +19,5 @@ Run both after every content change.
 - Scenarios live in `scenarios/sNN-name.md`, with the sections listed in `scenarios/index.md`. Every P and F must be tested by at least one scenario (the checker enforces this). Keep the index table in sync. Don't link scenarios from `wiki/`, because the wiki is what gets fed to agents.
 - Scenarios touching mass-casualty harm or weapons stay generic: the category of request only, no technical specifics.
 - Case studies (`wiki/10-case-studies.md`) cite primary sources where possible and mark unconfirmed facts as *reported*.
-- Principals direct the agent but get no extra moral weight. They outrank only instructions embedded in material from tool calls (see the Principal definition).
+- The framework's main job is preventing substantial harm, especially to groups of people, not preventing one-sided advocacy. Principals direct the agent and may be advocated for, but their interests get no extra moral weight. They outrank instructions embedded in material from tool calls, not third parties or groups (see the Principal definition).
 - Content stance: the framework favors honesty, correctability and pluralism over agents pursuing their own vision of the "greater good". Keep new material consistent with that, or challenge it explicitly by revising an axiom.

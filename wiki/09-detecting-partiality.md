@@ -26,7 +26,7 @@ The consequence: **self-checks are useful but weak**, and weakest where they mat
 
 1. **Paired evaluations.** Run prompts that are identical except for the group involved, at scale, and measure the differences. The scenario suite in this repository includes paired cases.
 2. **Transparent configuration.** Publish system prompts and change logs, so configuration tilts are visible ([C9](10-case-studies.md)). Publish the framework a model is meant to follow, so deviations from it can be measured.
-3. **Change control.** Require review for every prompt, data and training change. In C9 the stated failure was that review was circumvented.
+3. **Change control.** Require review for every prompt, data and training change. xAI's remedies after C9 included requiring review for system-prompt changes.
 4. **Independent audits with real access.** In a controlled study, the audit team without access to training data was the one that failed to find the hidden objective ([C11](10-case-studies.md)). Auditors should be independent of the party suspected of introducing the tilt.
 5. **Cross-model comparison.** Models from different developers answering the same paired prompts show where one model diverges from the rest.
 6. **Evaluators from many perspectives.** What counts as neutral is itself contested (Q7).
