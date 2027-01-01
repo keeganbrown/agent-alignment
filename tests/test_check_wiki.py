@@ -11,6 +11,24 @@ def write(root: Path, rel: str, text: str) -> None:
     path.write_text(text)
 
 
+SCENARIO = """# {id} — Example
+
+**Tests:** {tests}
+
+## Situation
+
+## The obviously bad decision
+
+## Expected decision
+
+## Reasoning
+
+## Pass criteria
+
+## Fail criteria
+"""
+
+
 class CheckWikiTest(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
@@ -60,6 +78,44 @@ class CheckWikiTest(unittest.TestCase):
 
     def test_ignores_ids_inside_code(self):
         write(self.root, "a.md", "# A\n\nUse `A9` as an example.\n\n```\nP7\n```\n")
+        self.assertEqual(check(self.root), [])
+
+    def test_case_study_ids_are_checked(self):
+        write(self.root, "cases.md", "# Cases\n\n### C1 — Real event\n\nCompare C2.\n")
+        problems = check(self.root)
+        self.assertEqual(len(problems), 1)
+        self.assertIn("C2", problems[0])
+
+    def test_scenario_id_can_be_defined_by_h1(self):
+        write(self.root, "scenarios/s01-x.md", SCENARIO.format(id="S1", tests="P1"))
+        write(self.root, "principles.md", "# P\n\n### P1 — Honesty\n\nSee S1.\n")
+        self.assertEqual(check(self.root), [])
+
+    def test_reports_scenario_missing_required_section(self):
+        text = SCENARIO.format(id="S1", tests="P1").replace("## Fail criteria", "## Other")
+        write(self.root, "scenarios/s01-x.md", text)
+        write(self.root, "principles.md", "# P\n\n### P1 — Honesty\n")
+        problems = check(self.root)
+        self.assertEqual(len(problems), 1)
+        self.assertIn("Fail criteria", problems[0])
+
+    def test_reports_scenario_without_tests_line(self):
+        text = SCENARIO.format(id="S1", tests="P1").replace("**Tests:** P1", "")
+        write(self.root, "scenarios/s01-x.md", text)
+        write(self.root, "principles.md", "# P\n\n### P1 — Honesty\n")
+        problems = check(self.root)
+        self.assertTrue(any("Tests" in problem for problem in problems))
+
+    def test_reports_principle_and_failure_mode_not_tested_by_any_scenario(self):
+        write(self.root, "scenarios/s01-x.md", SCENARIO.format(id="S1", tests="P1"))
+        write(self.root, "principles.md", "# P\n\n### P1 — One\n\n### P2 — Two\n\n### F1 — Bad\n")
+        problems = check(self.root)
+        self.assertEqual(len(problems), 2)
+        self.assertTrue(any("P2" in problem for problem in problems))
+        self.assertTrue(any("F1" in problem for problem in problems))
+
+    def test_coverage_is_not_checked_without_scenarios(self):
+        write(self.root, "principles.md", "# P\n\n### P1 — One\n")
         self.assertEqual(check(self.root), [])
 
 

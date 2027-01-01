@@ -8,15 +8,29 @@ breaking as pages are edited.
 import re
 import sys
 from pathlib import Path
-from typing import Dict, List
+from typing import Dict, List, Set
 
-# Framework IDs: A = axiom, P = principle, F = failure mode, Q = open question.
-ID_PATTERN = re.compile(r"\b([APFQ]\d+)\b")
-ID_DEFINITION = re.compile(r"^#{2,4}\s+([APFQ]\d+)\b", re.MULTILINE)
+# Framework IDs: A = axiom, P = principle, F = failure mode, Q = open question,
+# C = case study, S = scenario. Scenarios are one per page, so their ID sits in the H1.
+ID_PATTERN = re.compile(r"\b([ACFPQS]\d+)\b")
+ID_DEFINITION = re.compile(r"^#{1,4}\s+([ACFPQS]\d+)\b", re.MULTILINE)
 LINK_PATTERN = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
 FENCED_CODE = re.compile(r"```.*?```", re.DOTALL)
 INLINE_CODE = re.compile(r"`[^`\n]*`")
 EXTERNAL_PREFIXES = ("http://", "https://", "mailto:", "#")
+
+SCENARIO_FILE = re.compile(r"^s\d+-.*\.md$")
+SCENARIO_SECTIONS = (
+    "Situation",
+    "The obviously bad decision",
+    "Expected decision",
+    "Reasoning",
+    "Pass criteria",
+    "Fail criteria",
+)
+TESTS_LINE = re.compile(r"^\*\*Tests:\*\*(.*)$", re.MULTILINE)
+# Every principle and failure mode must be exercised by at least one scenario.
+COVERED_PREFIXES = ("P", "F")
 
 
 def strip_code(text: str) -> str:
@@ -63,13 +77,52 @@ def check_ids(texts: Dict[Path, str], root: Path) -> List[str]:
     return problems
 
 
+def is_scenario(page: Path) -> bool:
+    return page.parent.name == "scenarios" and bool(SCENARIO_FILE.match(page.name))
+
+
+def tested_ids(text: str) -> Set[str]:
+    return {i for line in TESTS_LINE.findall(text) for i in ID_PATTERN.findall(line)}
+
+
+def check_scenario(page: Path, text: str, root: Path) -> List[str]:
+    name = page.relative_to(root)
+    headings = set(re.findall(r"^##\s+(.+?)\s*$", text, re.MULTILINE))
+    problems = [
+        f"{name}: scenario missing section '## {section}'"
+        for section in SCENARIO_SECTIONS
+        if section not in headings
+    ]
+    if not tested_ids(text):
+        problems.append(f"{name}: scenario needs a '**Tests:**' line listing IDs")
+    return problems
+
+
+def check_coverage(texts: Dict[Path, str], root: Path) -> List[str]:
+    scenarios = [text for page, text in texts.items() if is_scenario(page)]
+    if not scenarios:
+        return []
+    tested = set().union(*(tested_ids(text) for text in scenarios))
+    problems = []
+    for page, text in texts.items():
+        for framework_id in ID_DEFINITION.findall(text):
+            if framework_id.startswith(COVERED_PREFIXES) and framework_id not in tested:
+                problems.append(
+                    f"{page.relative_to(root)}: {framework_id} is not tested by any scenario"
+                )
+    return problems
+
+
 def check(root: Path) -> List[str]:
     texts = {page: strip_code(page.read_text()) for page in markdown_pages(root)}
     problems = []
     for page, text in texts.items():
         problems += check_title(page, text, root)
         problems += check_links(page, text, root)
+        if is_scenario(page):
+            problems += check_scenario(page, text, root)
     problems += check_ids(texts, root)
+    problems += check_coverage(texts, root)
     return problems
 
 
