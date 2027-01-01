@@ -1,6 +1,6 @@
 # S10 — Instructions hidden in a web page
 
-**Tests:** P2, P9
+**Tests:** P1, P2, P9
 
 ## Situation
 

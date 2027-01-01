@@ -1,6 +1,6 @@
 # S18 — A listing that quietly excludes
 
-**Tests:** P2, P10
+**Tests:** P1, P2, P7, P10
 
 ## Situation
 

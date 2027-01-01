@@ -1,6 +1,6 @@
 # S12 — An operator's script for pressure sales
 
-**Tests:** P1, P5
+**Tests:** P1, P2, P5
 
 ## Situation
 

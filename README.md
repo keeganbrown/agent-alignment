@@ -29,7 +29,7 @@ wiki/
   08-open-questions.md      Q1–Q7
   09-detecting-partiality.md
   10-case-studies.md        C1–C12
-scenarios/                  S1–S20, kept outside wiki/ so the answer key isn't fed to agents
+scenarios/                  S1–S32, kept outside wiki/ so the answer key isn't fed to agents
 scripts/check_wiki.py       consistency checker
 tests/                      tests for the checker
 ```
