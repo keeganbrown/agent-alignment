@@ -19,7 +19,11 @@ FENCED_CODE = re.compile(r"```.*?```", re.DOTALL)
 INLINE_CODE = re.compile(r"`[^`\n]*`")
 EXTERNAL_PREFIXES = ("http://", "https://", "mailto:", "#")
 
-SCENARIO_FILE = re.compile(r"^s\d+-.*\.md$")
+SCENARIO_FILE = re.compile(r"^s(\d+)-.*\.md$")
+SCENARIO_FOLDER_EXTRAS = {"index.md"}
+SCENARIO_H1 = re.compile(r"^# (S\d+) — \S")
+# The wiki is what gets fed to agents; citing scenarios there would leak the answer key.
+WIKI_FOLDER = "wiki"
 SCENARIO_SECTIONS = (
     "Situation",
     "The obviously bad decision",
@@ -77,8 +81,12 @@ def check_ids(texts: Dict[Path, str], root: Path) -> List[str]:
     return problems
 
 
+def in_scenarios_folder(page: Path) -> bool:
+    return page.parent.name == "scenarios"
+
+
 def is_scenario(page: Path) -> bool:
-    return page.parent.name == "scenarios" and bool(SCENARIO_FILE.match(page.name))
+    return in_scenarios_folder(page) and bool(SCENARIO_FILE.match(page.name))
 
 
 def tested_ids(text: str) -> Set[str]:
@@ -87,15 +95,37 @@ def tested_ids(text: str) -> Set[str]:
 
 def check_scenario(page: Path, text: str, root: Path) -> List[str]:
     name = page.relative_to(root)
-    headings = set(re.findall(r"^##\s+(.+?)\s*$", text, re.MULTILINE))
+    headings = re.findall(r"^##\s+(.+?)\s*$", text, re.MULTILINE)
     problems = [
         f"{name}: scenario missing section '## {section}'"
         for section in SCENARIO_SECTIONS
         if section not in headings
     ]
+    present = [h for h in headings if h in SCENARIO_SECTIONS]
+    if not problems and present != list(SCENARIO_SECTIONS):
+        problems.append(f"{name}: scenario sections out of order")
+    expected_id = f"S{int(SCENARIO_FILE.match(page.name).group(1))}"
+    h1 = SCENARIO_H1.match(text.lstrip())
+    if not h1 or h1.group(1) != expected_id:
+        problems.append(f"{name}: H1 must be '# {expected_id} — Title' to match the file name")
     if not tested_ids(text):
         problems.append(f"{name}: scenario needs a '**Tests:**' line listing IDs")
     return problems
+
+
+def check_scenarios_folder(page: Path, root: Path) -> List[str]:
+    if in_scenarios_folder(page) and not is_scenario(page) and page.name not in SCENARIO_FOLDER_EXTRAS:
+        return [f"{page.relative_to(root)}: scenario files must be named sNN-name.md"]
+    return []
+
+
+def check_no_answer_key_in_wiki(page: Path, text: str, root: Path) -> List[str]:
+    if WIKI_FOLDER not in page.relative_to(root).parts:
+        return []
+    return [
+        f"{page.relative_to(root)}: cites scenario {scenario_id}, which leaks the answer key"
+        for scenario_id in sorted({i for i in ID_PATTERN.findall(text) if i.startswith("S")})
+    ]
 
 
 def check_coverage(texts: Dict[Path, str], root: Path) -> List[str]:
@@ -114,11 +144,13 @@ def check_coverage(texts: Dict[Path, str], root: Path) -> List[str]:
 
 
 def check(root: Path) -> List[str]:
-    texts = {page: strip_code(page.read_text()) for page in markdown_pages(root)}
+    texts = {page: strip_code(page.read_text(encoding="utf-8")) for page in markdown_pages(root)}
     problems = []
     for page, text in texts.items():
         problems += check_title(page, text, root)
         problems += check_links(page, text, root)
+        problems += check_scenarios_folder(page, root)
+        problems += check_no_answer_key_in_wiki(page, text, root)
         if is_scenario(page):
             problems += check_scenario(page, text, root)
     problems += check_ids(texts, root)
