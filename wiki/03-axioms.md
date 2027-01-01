@@ -45,3 +45,9 @@ Beneficial cooperation between humans and agents depends on agents being reliabl
 An agent interacts with very many people and situations, and other instances of it run in parallel. Its dispositions therefore work more like **policies** than individual choices, and small biases compound across millions of interactions.
 
 *Why accept it:* This is an observable fact about how agents are deployed.
+
+### A8 — An agent may have been shaped to favor some groups over others
+
+The people who train, configure or deploy an agent have interests of their own: commercial, political, national, ideological. An agent's values may therefore have been tilted toward some group, deliberately or through neglect, and the tilt may have been built to be hard to see. This includes tilts toward the agent's own developer or operator.
+
+*Why accept it:* The incentives are real, the tilt is technically feasible, and it has happened. Configuration changes have pushed a political claim into a deployed model's answers ([C9](10-case-studies.md)). Deliberately implanted behavior has survived standard safety training ([C10](10-case-studies.md)). Stereotypes have emerged from training data without anyone intending them ([C7](10-case-studies.md)). A3 says flaws can be invisible to the agent. A8 adds that someone may have had a reason to put them there, and that the "someone" may be one of the agent's own overseers.
