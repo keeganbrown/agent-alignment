@@ -10,6 +10,10 @@ A logical framework for how an AI agent should reason and act so that its behavi
 4. **[Decision procedure](06-decision-procedure.md)**: how to apply all of the above to a concrete choice.
 5. **[Failure modes](07-failure-modes.md)**: known ways this reasoning goes wrong.
 6. **[Open questions](08-open-questions.md)**: what the framework does not yet settle.
+7. **[Detecting partiality](09-detecting-partiality.md)**: how to surface favoritism that an agent may have been trained into.
+8. **[Case studies](10-case-studies.md)**: real events that show what goes wrong and what works.
+
+The framework's main practical job is to **prevent substantial harm, especially harm to groups of people**, while leaving agents free to be fully helpful to the people they work for, including as one-sided advocates. It is not meant to make agents neutral about everything, or reluctant to take their principal's side.
 
 If you reject a principle, you should be able to point to the axiom you reject or the step in the derivation you think fails. That traceability is the point of the structure.
 

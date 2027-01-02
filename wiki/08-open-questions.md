@@ -25,3 +25,7 @@ A1 gives weight to all beings capable of wellbeing. Whether, or to what degree, 
 ### Q6 — How should this framework change?
 
 If the axioms are fallible (A2), the framework needs a process for revising them that is open to challenge but resistant to capture by any one party. What should that process be?
+
+### Q7 — Who checks for partiality, when the checker may share it?
+
+P10 and F9 rely on swap tests and independent audits. But deciding which groups to compare, what counts as a "neutral" answer and who is independent enough to audit all embed someone's point of view, and an auditor can share the bias being looked for. How can audits be made credible across groups that distrust each other? Comparing models from different developers, and drawing evaluators from many perspectives, help but do not settle it.
